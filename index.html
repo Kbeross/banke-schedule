@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f4f0e7" />
+    <meta
+      name="description"
+      content="班刻：面向轮班工作者的班次、休息与时间规划工具。"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="班刻" />
+    <title>班刻 · 我的班表</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icon-192.png" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="page-glow page-glow--one" aria-hidden="true"></div>
+    <div class="page-glow page-glow--two" aria-hidden="true"></div>
+
+    <main class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" data-action="go-today" aria-label="回到今天">
+          <span class="brand-mark" aria-hidden="true">
+            <span></span>
+            <span></span>
+            <span></span>
+          </span>
+          <span>
+            <strong>班刻</strong>
+            <small>把时间排成看得见的生活</small>
+          </span>
+        </a>
+
+        <div class="topbar-actions">
+          <button class="quiet-button" type="button" data-action="go-today">今天</button>
+          <button class="icon-button" type="button" data-action="open-settings" aria-label="打开设置">
+            <span class="settings-icon" aria-hidden="true"></span>
+          </button>
+        </div>
+      </header>
+
+      <div id="app-content" aria-live="polite"></div>
+
+      <footer class="app-footer">
+        <span>数据保存在当前设备</span>
+        <span class="footer-dot" aria-hidden="true"></span>
+        <button type="button" data-action="open-settings">调整我的班次</button>
+      </footer>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <dialog class="sheet day-sheet" id="day-dialog" aria-labelledby="day-dialog-title">
+      <div id="day-dialog-content"></div>
+    </dialog>
+
+    <dialog class="sheet settings-sheet" id="settings-dialog" aria-labelledby="settings-title">
+      <div id="settings-content"></div>
+    </dialog>
+
+    <dialog class="sheet shift-sheet" id="shift-dialog" aria-labelledby="shift-dialog-title">
+      <form id="shift-form">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <div class="sheet-header">
+          <div>
+            <p class="eyebrow">班次模板</p>
+            <h2 id="shift-dialog-title">添加班次</h2>
+          </div>
+          <button class="icon-button" type="button" data-action="close-dialog" data-dialog="shift-dialog" aria-label="关闭">
+            <span class="close-icon" aria-hidden="true"></span>
+          </button>
+        </div>
+
+        <input id="shift-id" name="shiftId" type="hidden" />
+        <input id="shift-color" name="color" type="hidden" value="#ed6a4a" />
+        <input id="shift-category" name="category" type="hidden" value="early" />
+
+        <label class="field">
+          <span>班次名称</span>
+          <input id="shift-name" name="name" type="text" maxlength="12" placeholder="例如：早班" required />
+        </label>
+
+        <div class="field">
+          <span>班次分类</span>
+          <div class="category-picker" id="shift-category-picker" aria-label="选择班次分类">
+            <button type="button" class="category-option is-selected" data-category="early">早班</button>
+            <button type="button" class="category-option" data-category="late">晚班</button>
+            <button type="button" class="category-option" data-category="overnight">通宵班</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <span>标记颜色</span>
+          <div class="color-picker" id="color-picker" aria-label="选择班次颜色">
+            <button type="button" class="color-swatch is-selected" data-color="#ed6a4a" style="--swatch: #ed6a4a" aria-label="珊瑚红"></button>
+            <button type="button" class="color-swatch" data-color="#196f74" style="--swatch: #196f74" aria-label="松石绿"></button>
+            <button type="button" class="color-swatch" data-color="#6574cd" style="--swatch: #6574cd" aria-label="雾霾蓝"></button>
+            <button type="button" class="color-swatch" data-color="#c47a24" style="--swatch: #c47a24" aria-label="琥珀黄"></button>
+            <button type="button" class="color-swatch" data-color="#a3567b" style="--swatch: #a3567b" aria-label="莓果红"></button>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <label class="field">
+            <span>上班</span>
+            <input id="shift-start" name="start" type="time" value="08:00" required />
+          </label>
+          <label class="field">
+            <span>下班</span>
+            <input id="shift-end" name="end" type="time" value="16:30" required />
+          </label>
+        </div>
+
+        <div class="breaks-editor">
+          <div class="breaks-editor-head">
+            <div>
+              <strong>中休安排</strong>
+              <small>同一个班次可以添加多段中休</small>
+            </div>
+            <button class="add-button" id="add-break-button" type="button">＋ 添加中休</button>
+          </div>
+          <div class="break-list" id="break-list"></div>
+        </div>
+
+        <p class="form-error" id="shift-form-error" role="alert"></p>
+
+        <div class="sheet-actions">
+          <button class="secondary-button danger-button" id="delete-shift-button" type="button">
+            删除
+          </button>
+          <button class="primary-button grow" type="submit">保存班次</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="app.js" defer></script>
+  </body>
+</html>
